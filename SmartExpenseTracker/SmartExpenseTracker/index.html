@@ -1,0 +1,455 @@
+<!-- Smart Expense Tracker एक ऐसी वेबसाइट है जिसकी मदद से कोई भी व्यक्ति अपनी Income और Expenses का रिकॉर्ड रख सकता है। -->
+
+<!-- 1. Dashboard -->
+<!-- यह हमारे प्रोजेक्ट का Main Page है। इसमें Total Balance, Total Income, Total Expenses और Transactions की संख्या दिखाई देती है।-->
+
+<!-- 2. Add Transaction -->
+<!-- इसमें हम नई Transaction जोड़ सकते हैं। जैसे Title, Amount, Type, Category, Date और Note। -->
+
+<!-- 3. Transactions -->
+<!-- यहाँ हमारी सभी Income और Expenses की List दिखाई देती है। हम किसी Transaction को Edit या Delete भी कर सकते हैं। -->
+
+<!-- 4. Monthly Report -->
+<!-- इसमें Chart की मदद से महीने के हिसाब से Income और Expenses समझ सकते हैं। -->
+
+<!-- 5. Category Chart -->
+<!-- इससे पता चलता है कि Food, Shopping, Travel आदि में कितना पैसा खर्च हुआ। -->
+
+<!-- 6. Dark Mode -->
+<!-- वेबसाइट को Light Mode और Dark Mode में बदल सकते हैं। -->
+
+<!-- 7. Export CSV -->
+<!-- अपनी Transactions को CSV फाइल में Export कर सकते हैं, जिसे Spreadsheet में खोला जा सकता है। -->
+ 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Expense Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Expense<span class="green">Flow</span></span>
+            </div>
+
+            <p class="menu-title">MENU</p>
+
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-link active">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+
+                <a href="#transactions" class="nav-link">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    Transactions
+                </a>
+
+                <a href="#add-transaction" class="nav-link">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    Add Transaction
+                </a>
+
+                <a href="#reports" class="nav-link">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    Reports
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <a href="#settings" class="nav-link">
+                    <i class="fa-solid fa-gear"></i>
+                    Settings
+                </a>
+
+                <div class="profile">
+                    <label class="avatar-upload" for="profile-photo-input" title="Photo upload karne ke liye click karein">
+                        <span class="avatar" id="profile-avatar">Upload<br>Photo</span>
+                    </label>
+                    <input type="file" id="profile-photo-input" class="visually-hidden" accept="image/*" aria-label="Profile photo upload karein">
+
+                    <div>
+                        <h4 id="profile-display-name">Username</h4>
+                        <input type="text" class="profile-name-input" placeholder="Your Name" aria-label="Profile name input">
+                        <p>Personal Account</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+
+            <!-- HEADER -->
+            <header class="topbar">
+
+                <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="true">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="header-info">
+                    <h1>Dashboard</h1>
+                    <p>Welcome back! Here's your financial overview.</p>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <span id="today-date" class="today-date"></span>
+
+                    <button class="theme-btn" id="theme-toggle" title="Toggle dark mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+
+                    <button class="primary-btn" id="header-add-btn">
+                        <i class="fa-solid fa-plus"></i>
+                        Add Transaction
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD -->
+            <section id="dashboard">
+
+                <!-- SUMMARY CARDS -->
+                <div class="summary-grid">
+
+                    <div class="summary-card balance-card">
+                        <div class="summary-top">
+                            <span>Total Balance</span>
+                            <div class="summary-icon blue">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                        </div>
+
+                        <h2 id="balance">₹0</h2>
+                        <p>Available balance</p>
+                    </div>
+
+
+                    <div class="summary-card income-card">
+                        <div class="summary-top">
+                            <span>Total Income</span>
+                            <div class="summary-icon green-bg">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </div>
+                        </div>
+
+                        <h2 id="income">₹0</h2>
+                        <p>Total money received</p>
+                    </div>
+
+
+                    <div class="summary-card expense-card">
+                        <div class="summary-top">
+                            <span>Total Expenses</span>
+                            <div class="summary-icon red-bg">
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </div>
+                        </div>
+
+                        <h2 id="expense">₹0</h2>
+                        <p>Total money spent</p>
+                    </div>
+
+
+                    <div class="summary-card count-card">
+                        <div class="summary-top">
+                            <span>Transactions</span>
+                            <div class="summary-icon purple-bg">
+                                <i class="fa-solid fa-receipt"></i>
+                            </div>
+                        </div>
+
+                        <h2 id="transaction-count">0</h2>
+                        <p>Total records</p>
+                    </div>
+
+                </div>
+
+
+                <!-- CHARTS -->
+                <div class="charts-grid" id="reports">
+
+                    <div class="panel chart-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Monthly Overview</h3>
+                                <p>Income vs Expense</p>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <div id="monthlyChart" class="monthly-chart" aria-label="Income and expenses for the last six months"></div>
+                            <div class="monthly-chart-legend" aria-label="Chart legend">
+                                <span><i class="income-key"></i>Income</span>
+                                <span><i class="expense-key"></i>Expenses</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="panel chart-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Expense Categories</h3>
+                                <p>Category-wise spending</p>
+                            </div>
+                        </div>
+
+                        <div class="chart-container category-chart-container">
+                            <div id="categoryChart" class="category-chart" aria-label="Expense totals by category"></div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TRANSACTIONS -->
+                <div class="panel transactions-panel" id="transactions">
+
+                    <div class="panel-heading transaction-heading">
+
+                        <div>
+                            <h3>Recent Transactions</h3>
+                            <p>Manage your income and expenses</p>
+                        </div>
+
+                        <button class="outline-btn" id="export-btn">
+                            <i class="fa-solid fa-download"></i>
+                            Export CSV
+                        </button>
+
+                    </div>
+
+
+                    <div class="toolbar">
+
+                        <input type="search" id="search" placeholder="Search transaction...">
+
+                        <select id="type-filter">
+                            <option value="all">All Types</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+
+                        <select id="category-filter">
+                            <option value="all">All Categories</option>
+                            <option value="Food">Food</option>
+                            <option value="Room Rent">Room Rent</option>
+                            <option value="Kitchen Materials">Kitchen Materials</option>
+                            <option value="Education">Education</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Business">Business</option>
+                            <option value="Health">Health</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                    </div>
+
+
+                    <div class="table-container">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Category</th>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="transaction-list"></tbody>
+
+                        </table>
+
+                        <div id="empty-message">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <p>No transactions found.</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ADD TRANSACTION -->
+                <div class="panel form-panel" id="add-transaction">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Add New Transaction</h3>
+                            <p>Enter your income or expense details</p>
+                        </div>
+                    </div>
+
+
+                    <form id="transaction-form">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="title">Transaction Name</label>
+
+                                <input type="text" id="title" placeholder="e.g. Grocery Shopping" maxlength="60"
+                                    required>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="amount">Amount (₹)</label>
+
+                                <input type="number" id="amount" placeholder="Enter amount" min="0.01" step="0.01"
+                                    required>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="type">Transaction Type</label>
+
+                                <select id="type" required>
+                                    <option value="expense">Expense</option>
+                                    <option value="income">Income</option>
+                                </select>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="category">Category</label>
+
+                                <select id="category" required>
+                                    <option value="Food">Food</option>
+                                    <option value="Room Rent">Room Rent</option>
+                                    <option value="Kitchen Materials">Kitchen Materials</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Travel">Travel</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Bills">Bills</option>
+                                    <option value="Salary">Salary</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Health">Health</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="date">Date</label>
+
+                                <input type="date" id="date" required>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="note">Note</label>
+
+                                <input type="text" id="note" placeholder="Optional note" maxlength="150">
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-buttons">
+                        
+                            <button type="submit" class="primary-btn save-btn" id="save-btn">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                Save Transaction
+                            </button>
+                        
+                            <button type="button" class="cancel-btn" id="cancel-edit-btn" hidden>
+                                Cancel
+                            </button>                  </div>
+                    </form>
+
+                </div>
+
+
+                <!-- SETTINGS -->
+                <div class="panel settings-panel" id="settings">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Settings</h3>
+                            <p>Manage your application preferences</p>
+                        </div>
+                    </div>
+
+                    <button class="outline-btn" id="clear-data-btn" title="Clear all transactions" style="background-color: #ff4d4d; color: white;">
+                        <i class="fa-solid fa-trash"></i>
+                        Clear All Transactions
+                    </button>
+
+                    <p class="settings-note">
+                        This will permanently remove all transaction records
+                        saved in this site.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <footer>
+                Smart Expense Tracker | College Project By Adarsh Singh | 2026
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <div class="crop-modal" id="crop-modal" hidden>
+        <div class="crop-dialog" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+            <h2 id="crop-title">Photo crop karein</h2>
+            <p>Photo ko drag karein aur zoom set karein.</p>
+            <div class="crop-frame" id="crop-frame">
+                <img id="crop-image" alt="Photo crop preview">
+            </div>
+            <label class="crop-zoom-label" for="crop-zoom">Zoom</label>
+            <input id="crop-zoom" type="range" min="1" max="3" step="0.01" value="1">
+            <div class="crop-actions">
+                <button type="button" class="outline-btn" id="crop-cancel">Cancel</button>
+                <button type="button" class="primary-btn" id="crop-save">Use Photo</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
