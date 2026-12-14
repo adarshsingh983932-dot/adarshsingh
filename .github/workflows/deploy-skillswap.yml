@@ -1,18 +1,17 @@
-name: Deploy SkillSwap to GitHub Pages
+name: Deploy SkillSwap to Cloudflare Workers
 
 on:
   push:
     branches: [main]
     paths:
       - "SkillSwap/**"
-      - ".github/workflows/deploy-skillswap.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: github-pages
+  group: skillswap-cloudflare-deploy
   cancel-in-progress: true
 
 jobs:
@@ -22,22 +21,16 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Prepare static site
-        run: |
-          mkdir -p dist
-          cp SkillSwap/index.html dist/index.html
-          cp SkillSwap/app.js dist/app.js
-          cp SkillSwap/style.css dist/style.css
-          touch dist/.nojekyll
+      - name: Deploy to Cloudflare Workers
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: SkillSwap
 
-      - name: Publish to gh-pages
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin gh-pages
-          git worktree add --detach "$RUNNER_TEMP/gh-pages" origin/gh-pages
-          cp -R dist/. "$RUNNER_TEMP/gh-pages/"
-          git -C "$RUNNER_TEMP/gh-pages" rm -f script.js
-          git -C "$RUNNER_TEMP/gh-pages" add --all
-          git -C "$RUNNER_TEMP/gh-pages" commit -m "Deploy SkillSwap from $GITHUB_SHA"
-          git -C "$RUNNER_TEMP/gh-pages" push origin HEAD:gh-pages
+      - name: Show deployed URL
+        if: success()
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: echo "SkillSwap is live at ${DEPLOYMENT_URL}" >> "$GITHUB_STEP_SUMMARY"
