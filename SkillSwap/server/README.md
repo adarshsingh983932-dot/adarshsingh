@@ -21,6 +21,17 @@ This is the shared backend foundation for a future website and mobile app. It ad
 
 Never commit `.env`. For a hosted database, use its TLS connection settings and a restricted database account. Give the API database user only the permissions it needs.
 
+## Host shared accounts
+
+The browser-only demo account is local to one browser. Accounts that must work on phones, laptops, or other browsers must be created through the hosted API and stored in PostgreSQL.
+
+1. Create a PostgreSQL database with a persistent managed provider such as Neon. Copy its connection string; keep it private.
+2. Connect this repository to Render using the repository-root `render.yaml` Blueprint. Set `DATABASE_URL` to the private PostgreSQL connection string in Render's environment settings. The Blueprint generates `JWT_SECRET`, runs the idempotent schema setup, and exposes `/api/health`.
+3. Keep the Render service name `skillswap-api-2601070037` so its URL matches `../api-config.js`. If the hosting provider assigns a different service URL, update that file to `https://<your-api-host>/api` and redeploy the website.
+4. Open the deployed website, create an account there, then use the same email and password to sign in on other devices. Accounts previously created in local demo mode are not transferred to the shared database.
+
+The free web-service plan may sleep when idle, so the first request can take longer. Do not use real student data until account recovery, email verification, monitoring, backups, and the safety requirements in “Before a real pilot” are in place.
+
 ## First administrator
 
 There is deliberately no public administrator signup route. After registering an owner controlled adult account, promote it manually from a trusted database console:

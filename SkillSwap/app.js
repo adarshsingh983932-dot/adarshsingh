@@ -4,7 +4,8 @@ const THEME_KEY = "skillswap_theme_v1";
 const AUTH_KEY = "skillswap_auth_v1";
 const REGISTERED_KEY = "skillswap_has_registered_v1";
 const LOCAL_ACCOUNTS_KEY = "skillswap_local_accounts_v1";
-const API_BASE = (localStorage.getItem("skillswap_api_base") || "http://localhost:4000/api").replace(/\/$/, "");
+const IS_LOCAL_DEMO = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const API_BASE = (window.SKILLSWAP_API_BASE || (IS_LOCAL_DEMO ? (localStorage.getItem("skillswap_api_base") || "http://localhost:4000/api") : `${window.location.origin}/api`)).replace(/\/$/, "");
 const coreMembers = ["Aarav Sharma", "Meera Patel", "Kabir Singh", "Ananya Gupta", "Adarsh Singh"];
 const demoFirstNames = ["Ishita","Rohan","Nisha","Vivaan","Kavya","Arjun","Diya","Reyansh","Aditi","Karan","Saanvi","Dev","Myra","Ishaan","Tara","Ayaan","Kiara","Neil","Mira"];
 const demoLastNames = ["Sharma","Verma","Patel","Gupta","Singh"];
@@ -464,13 +465,13 @@ async function loadAccount(user, token) {
 
 document.getElementById("loginForm").addEventListener("submit",async function(event){
   event.preventDefault();const message=document.getElementById("authMessage"),data=Object.fromEntries(new FormData(this));message.textContent="Signing in…";
-  try{if(await loginLocalAccount(data)){closeAuth();showMessage(authUser.local_junior?`Welcome, ${authUser.full_name}. Junior demo data stays on this device.`:`Welcome, ${authUser.full_name}. This device account is active.`);return;}const result=await apiRequest("/auth/login",{method:"POST",body:JSON.stringify(data)});const account=await fetch(`${API_BASE}/users/me`,{headers:{Authorization:`Bearer ${result.accessToken}`}});const response=await account.json();if(!account.ok)throw new Error(response.error||"Could not load your profile.");localStorage.setItem(REGISTERED_KEY,"true");await loadAccount(response.user,result.accessToken);closeAuth();showMessage(`Welcome, ${response.user.full_name}.`);}
+  try{if(IS_LOCAL_DEMO&&await loginLocalAccount(data)){closeAuth();showMessage(authUser.local_junior?`Welcome, ${authUser.full_name}. Junior demo data stays on this device.`:`Welcome, ${authUser.full_name}. This device account is active.`);return;}const result=await apiRequest("/auth/login",{method:"POST",body:JSON.stringify(data)});const account=await fetch(`${API_BASE}/users/me`,{headers:{Authorization:`Bearer ${result.accessToken}`}});const response=await account.json();if(!account.ok)throw new Error(response.error||"Could not load your profile.");localStorage.setItem(REGISTERED_KEY,"true");await loadAccount(response.user,result.accessToken);closeAuth();showMessage(`Welcome, ${response.user.full_name}.`);}
   catch(error){message.textContent=`Could not sign in: ${error.message}`;}
 });
 document.getElementById("registerForm").addEventListener("submit",async function(event){
   event.preventDefault();const message=document.getElementById("authMessage"),data=Object.fromEntries(new FormData(this));message.textContent="Creating your account…";
   try{const result=await apiRequest("/auth/register",{method:"POST",body:JSON.stringify(data)});localStorage.setItem(REGISTERED_KEY,"true");if(result.accessToken){await loadAccount(result.user,result.accessToken);closeAuth();showMessage(`Welcome, ${result.user.full_name}.`);}else{setAuthMode("login");document.querySelector('#loginForm [name="email"]').value=data.email;this.reset();message.textContent=result.message||"Account created. Please log in to continue.";}}
-  catch(error){if(isNetworkError(error)){try{await registerLocalAccount(data);setAuthMode("login");document.querySelector('#loginForm [name="email"]').value=data.email;this.reset();message.textContent=data.userGroup==="junior"?"Junior demo account isi browser me bana. Login ke baad ye private/local rahega; shared community access ke liye API server aur guardian review chahiye.":"Server connect nahi hua. Account isi browser par create hua; ab password se login karein.";return;}catch(localError){message.textContent=`Could not create account: ${localError.message}`;return;}}message.textContent=`Could not create account: ${error.message}`;}
+  catch(error){if(isNetworkError(error)&&IS_LOCAL_DEMO){try{await registerLocalAccount(data);setAuthMode("login");document.querySelector('#loginForm [name="email"]').value=data.email;this.reset();message.textContent=data.userGroup==="junior"?"Junior demo account isi browser me bana. Login ke baad ye private/local rahega; shared community access ke liye API server aur guardian review chahiye.":"Server connect nahi hua. Account isi browser par create hua; ab password se login karein.";return;}catch(localError){message.textContent=`Could not create account: ${localError.message}`;return;}}message.textContent=isNetworkError(error)?"Shared account server connect nahi hua. Account create nahi hua; server set up hone ke baad dobara try karein.":`Could not create account: ${error.message}`;}
 });
 document.getElementById("authDialog").addEventListener("cancel",event=>{if(!authUser)event.preventDefault();});
 
