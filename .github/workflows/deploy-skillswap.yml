@@ -2,7 +2,7 @@ name: Deploy SkillSwap to GitHub Pages
 
 on:
   push:
-    branches: [deploy-pages]
+    branches: [main]
     paths:
       - "SkillSwap/**"
       - ".github/workflows/deploy-skillswap.yml"
