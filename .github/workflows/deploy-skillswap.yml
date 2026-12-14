@@ -4,7 +4,7 @@ on:
   push:
     branches: [deploy-pages]
     paths:
-      - ".vscode/Apna.HTML/SkillSwap.html/**"
+      - "SkillSwap/**"
       - ".github/workflows/deploy-skillswap.yml"
   workflow_dispatch:
 
@@ -26,9 +26,9 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p dist
-          cp .vscode/Apna.HTML/SkillSwap.html/index.html dist/index.html
-          cp .vscode/Apna.HTML/SkillSwap.html/app.js dist/app.js
-          cp .vscode/Apna.HTML/SkillSwap.html/style.css dist/style.css
+          cp SkillSwap/index.html dist/index.html
+          cp SkillSwap/app.js dist/app.js
+          cp SkillSwap/style.css dist/style.css
           touch dist/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
